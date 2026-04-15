@@ -1,9 +1,9 @@
 """Obtain a Yandex Music OAuth token via device flow.
 
-Uses the Yandex Music mobile app client_id (publicly known). Prints the token
-to stdout on success so it can be captured, e.g.:
+Uses the Yandex Music mobile app client_id/secret (publicly known). Prints the
+token to stdout on success so it can be captured, e.g.:
 
-    export YANDEX_MUSIC_TOKEN=$(python get_token.py)
+    export YANDEX_MUSIC_TOKEN=$(yandex-music-mcp-token)
 """
 
 from __future__ import annotations

@@ -4,47 +4,74 @@ MCP server for creating playlists on Yandex Music. Thin wrapper around [yandex-m
 
 ## Features
 
-The server exposes three MCP tools:
+Three MCP tools exposed over stdio:
 
 - `create_playlist(title, visibility="public")` — create a new playlist.
 - `search_tracks(query, limit=10)` — search tracks by free-text query, returns `track_id` and `album_id`.
 - `add_tracks_to_playlist(kind, tracks)` — append the found tracks to a playlist.
 
-## Installation
+Requires Python 3.8+.
+
+## Quick start with `uvx` (no install)
+
+If you have [`uv`](https://github.com/astral-sh/uv):
 
 ```bash
-git clone <repo-url> yandex-music-mcp
+# one-time: get a token
+uvx --from git+https://github.com/lappi/yandex-music-mcp yandex-music-mcp-token
+
+# run the server
+YANDEX_MUSIC_TOKEN=<token> \
+  uvx --from git+https://github.com/lappi/yandex-music-mcp yandex-music-mcp
+```
+
+Once the package is published to PyPI the `--from ...` flag will no longer be needed.
+
+## Install with pip
+
+```bash
+git clone https://github.com/lappi/yandex-music-mcp
 cd yandex-music-mcp
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 ```
 
-Requires Python 3.8+.
+This creates two console scripts inside the venv:
+
+- `yandex-music-mcp` — the MCP server.
+- `yandex-music-mcp-token` — OAuth device-flow token helper.
 
 ## Getting a token
 
-**Recommended — OAuth device flow via `get_token.py`:**
+**Recommended — OAuth device flow:**
 
 ```bash
-python get_token.py
+yandex-music-mcp-token
 ```
 
-The script prints a URL (`https://ya.ru/device`) and a short code. Open the URL in any browser, sign in to your Yandex account and enter the code. The access token is then printed to stdout.
+The command prints a URL (`https://ya.ru/device`) and a short code. Open the URL in any browser, sign in to your Yandex account and enter the code. The access token is printed to stdout.
 
 One-liner into env:
+
 ```bash
-export YANDEX_MUSIC_TOKEN=$(python get_token.py)
+export YANDEX_MUSIC_TOKEN=$(yandex-music-mcp-token)
 ```
 
-**Caveat:** the script uses the `client_id` of the Yandex Music mobile app (publicly known). Yandex Music has no official public API — this technically violates the ToS, so use at your own risk.
+**Caveat:** the helper uses the `client_id`/`client_secret` of the Yandex Music mobile app (publicly known). Yandex Music has no official public API — this technically violates the ToS, so use at your own risk.
 
-Alternative token sources: https://music-yandex-bot.ru/, browser extensions, Android APK — see the [yandex-music-api docs](https://yandex-music.readthedocs.io/en/main/token.html).
+Alternative token sources: https://music-yandex-bot.ru/, browser extensions, Android APK — see the [yandex-music-api token docs](https://yandex-music.readthedocs.io/en/main/token.html).
 
-## Running
+## Running the server
 
 ```bash
-YANDEX_MUSIC_TOKEN=<token> python server.py
+YANDEX_MUSIC_TOKEN=<token> yandex-music-mcp
+```
+
+Or as a module:
+
+```bash
+python -m yandex_music_mcp
 ```
 
 The server speaks MCP over stdio and waits for a client.
@@ -57,28 +84,43 @@ Add an entry to your MCP config:
 - Claude Desktop (macOS): `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Claude Desktop (Windows): `%APPDATA%\Claude\claude_desktop_config.json`
 
+### With `uvx` (recommended for end users)
+
 ```json
 {
   "mcpServers": {
     "yandex-music": {
-      "command": "/absolute/path/to/yandex-music-mcp/.venv/bin/python",
-      "args": ["/absolute/path/to/yandex-music-mcp/server.py"],
-      "env": {
-        "YANDEX_MUSIC_TOKEN": "<your-token>"
-      }
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/lappi/yandex-music-mcp",
+        "yandex-music-mcp"
+      ],
+      "env": { "YANDEX_MUSIC_TOKEN": "<your-token>" }
     }
   }
 }
 ```
 
-Replace `/absolute/path/to/yandex-music-mcp` with the directory where you cloned the repo. On Windows use backslashes and `.venv\Scripts\python.exe`.
+### With a local venv
 
-After editing the config, fully quit and relaunch Claude Desktop (`Cmd+Q` / `Alt+F4`) — closing the window does not reload the config.
+```json
+{
+  "mcpServers": {
+    "yandex-music": {
+      "command": "/absolute/path/to/yandex-music-mcp/.venv/bin/yandex-music-mcp",
+      "env": { "YANDEX_MUSIC_TOKEN": "<your-token>" }
+    }
+  }
+}
+```
+
+Fully quit and relaunch Claude Desktop (`Cmd+Q` / `Alt+F4`) after editing the config — closing the window does not reload it.
 
 ## Debugging with MCP Inspector
 
 ```bash
-YANDEX_MUSIC_TOKEN=<token> npx @modelcontextprotocol/inspector python server.py
+YANDEX_MUSIC_TOKEN=<token> npx @modelcontextprotocol/inspector yandex-music-mcp
 ```
 
 ## Example usage

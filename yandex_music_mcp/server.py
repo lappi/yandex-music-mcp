@@ -9,17 +9,16 @@ from mcp.server.fastmcp import FastMCP
 from yandex_music import Client
 from yandex_music.exceptions import YandexMusicError
 
-TOKEN = os.environ.get("YANDEX_MUSIC_TOKEN")
-if not TOKEN:
-    raise RuntimeError("YANDEX_MUSIC_TOKEN env var is required")
-
 _client: Optional[Client] = None
 
 
 def client() -> Client:
     global _client
     if _client is None:
-        _client = Client(TOKEN).init()
+        token = os.environ.get("YANDEX_MUSIC_TOKEN")
+        if not token:
+            raise RuntimeError("YANDEX_MUSIC_TOKEN env var is required")
+        _client = Client(token).init()
     return _client
 
 
@@ -174,5 +173,9 @@ def add_tracks_to_playlist(kind: int, tracks: list[dict]) -> dict:
     }
 
 
-if __name__ == "__main__":
+def main() -> None:
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()

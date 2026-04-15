@@ -1,2 +1,0 @@
-mcp>=1.0.0
-yandex-music>=2.1.1
